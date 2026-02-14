@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💌 Valentine</title>
+  <style>
+    :root{
+      --bg1:#fff0f6;
+      --bg2:#f3f0ff;
+      --card:#ffffffcc;
+      --ink:#2b2b2b;
+      --pink:#ff5fa2;
+      --pink2:#ff8cc6;
+      --red:#ff3b6a;
+
+      --env:#ffd1e6;
+      --env2:#ffc1dd;
+      --envLine: rgba(0,0,0,.10);
+
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+      --radius: 24px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 700px at 20% 20%, var(--bg1), transparent 60%),
+        radial-gradient(1200px 700px at 80% 30%, var(--bg2), transparent 60%),
+        linear-gradient(135deg, #fff, #fff);
+      overflow:hidden;
+    }
+
+    .bg-hearts{ position:fixed; inset:0; pointer-events:none; overflow:hidden; opacity:.55; z-index:0; }
+    .bg-hearts span{ position:absolute; font-size:22px; animation: floatUp linear infinite; transform: translateY(110vh); }
+    @keyframes floatUp{
+      from{ transform: translateY(110vh) translateX(0); opacity:0; }
+      10%{ opacity:1; }
+      to{ transform: translateY(-20vh) translateX(var(--drift)); opacity:0; }
+    }
+
+    .burst{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:90; }
+    .burst span{ position:absolute; font-size:18px; animation: burst 900ms ease forwards; will-change:transform,opacity; }
+    @keyframes burst{ 0%{transform:translate(0,0) scale(1); opacity:1;} 100%{transform:translate(var(--dx), var(--dy)) scale(.7); opacity:0;} }
+
+    .app{ position:relative; height:100%; display:grid; place-items:center; padding:24px; z-index:1; }
+    .panel{
+      width:min(860px, 100%);
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.7);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 28px;
+      position:relative;
+      overflow:hidden;
+      z-index:2;
+    }
+
+    .title{ display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 10px 0; font-size: clamp(22px, 3.2vw, 34px); }
+    .subtitle{ text-align:center; margin:0 0 22px 0; opacity:.78; font-size: clamp(14px, 1.8vw, 16px); }
+
+    .pin-wrap{ display:grid; gap:14px; justify-items:center; padding: 10px 0 0; }
+    .pin-input{
+      width: 260px;
+      padding:14px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(0,0,0,.08);
+      outline:none;
+      font-size:18px;
+      letter-spacing: 6px;
+      text-align:center;
+      background:#fff;
+      transition: .2s ease;
+    }
+    .pin-input:focus{ border-color: rgba(255,95,162,.55); box-shadow: 0 0 0 6px rgba(255,95,162,.12); }
+
+    .btn{
+      appearance:none; border:none; border-radius: 999px; padding: 12px 18px;
+      font-weight: 800; cursor:pointer;
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color:white; box-shadow: 0 14px 30px rgba(255,95,162,.22);
+      transition: transform .12s ease, filter .12s ease;
+      display:inline-flex; align-items:center; gap:10px;
+    }
+    .btn:hover{ transform: translateY(-1px); filter:saturate(1.05); }
+    .btn:active{ transform: translateY(1px); }
+    .ghost{ background: rgba(255,255,255,.72); color:#3a3a3a; border:1px solid rgba(0,0,0,.10); box-shadow:none; }
+
+    .error{ color:#b42318; background: rgba(255,59,106,.10); border: 1px solid rgba(255,59,106,.22);
+      border-radius: 14px; padding: 10px 12px; font-size: 13px; display:none; }
+    .error.show{ display:block; }
+    .shake{ animation: shake .38s ease; }
+    @keyframes shake{ 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+    .hint{ font-size: 13px; opacity:.7; text-align:center; }
+
+    .stage{ display:none; place-items:center; gap:16px; padding-top: 8px; }
+    .stage.show{ display:grid; }
+    .mini{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; font-size: 13px; opacity:.78; }
+    .pill{ padding:8px 12px; border-radius:999px; border:1px solid rgba(0,0,0,.08); background: rgba(255,255,255,.65); }
+
+    /* NEW envelope + rip strip */
+    .envelope-wrap{ width: min(640px, 96%); aspect-ratio: 16/10; display:grid; place-items:center; }
+    .envelope{
+      width:100%; height:100%;
+      position:relative;
+      border-radius: 28px;
+      background: var(--env);
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 26px 60px rgba(0,0,0,.18);
+      overflow:hidden;
+      isolation:isolate;
+    }
+    .envelope::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(90% 70% at 50% 10%, rgba(255,255,255,.45), transparent 60%),
+        radial-gradient(120% 120% at 50% 100%, rgba(0,0,0,.06), transparent 55%);
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .pocket{
+      position:absolute;
+      left:0; right:0;
+      top:40%; bottom:0;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.05));
+      z-index:1;
+    }
+
+    .seam-left, .seam-right{
+      position:absolute;
+      top:40%; bottom:0;
+      width:60%;
+      border-top: 1px solid var(--envLine);
+      z-index:2;
+      opacity:.9;
+    }
+    .seam-left{ left:-10%; transform-origin: left top; transform: rotate(18deg); border-right: 1px solid var(--envLine); }
+    .seam-right{ right:-10%; transform-origin: right top; transform: rotate(-18deg); border-left: 1px solid var(--envLine); }
+
+    .flap{
+      position:absolute;
+      left:10%; right:10%;
+      top:12%;
+      height:46%;
+      background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+      clip-path: polygon(0 80%, 50% 0, 100% 80%, 50% 100%);
+      border: 1px solid var(--envLine);
+      filter: drop-shadow(0 14px 18px rgba(0,0,0,.08));
+      z-index:2;
+    }
+
+    .tear-strip{
+      position:absolute;
+      left:0; right:0;
+      top:0;
+      height: 22%;
+      background: linear-gradient(180deg, var(--env), var(--env2));
+      border-bottom: 1px solid rgba(0,0,0,.10);
+      z-index:5;
+      transform: translateY(0);
+      transition: transform 650ms cubic-bezier(.2,.9,.15,1.08);
+    }
+
+    .tear-strip .perforation{
+      position:absolute;
+      left:6%; right:6%;
+      bottom: 10px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 9px, transparent 9px 16px);
+      opacity:.9;
+    }
+
+    .tear-strip .strip-text{
+      position:absolute;
+      left:50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      font-weight: 900;
+      letter-spacing: .2px;
+      color: rgba(43,43,43,.36);
+      text-transform: lowercase;
+      pointer-events:none;
+      user-select:none;
+    }
+
+    .rip-mask{
+      position:absolute;
+      left:0; top:0; bottom:0;
+      width: calc(var(--rip) * 100%);
+      background: rgba(255,240,246,.72);
+      backdrop-filter: blur(6px);
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    .rip-mask::after{
+      content:"";
+      position:absolute;
+      right:-2px;
+      top:0; bottom:0;
+      width: 22px;
+      background: repeating-linear-gradient(150deg, rgba(255,255,255,.85) 0 8px, rgba(255,255,255,0) 8px 16px);
+      opacity:.8;
+      filter: blur(.2px);
+    }
+
+    .rip-handle{
+      position:absolute;
+      left: calc(6% + var(--rip) * 88%);
+      bottom: 2px;
+      transform: translate(-50%, 40%);
+      width: 66px;
+      height: 54px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.55) 32%, rgba(255,95,162,.88) 70%, rgba(255,59,106,.96));
+      box-shadow: 0 18px 34px rgba(255,59,106,.22);
+      display:grid;
+      place-items:center;
+      z-index:6;
+      touch-action:none;
+      user-select:none;
+      cursor: grab;
+    }
+    .rip-handle:active{ cursor: grabbing; }
+    .rip-handle span{ font-size: 26px; color: rgba(255,255,255,.92); text-shadow: 0 6px 18px rgba(0,0,0,.18); }
+
+    .stage.opened .tear-strip{ transform: translateY(-120%); }
+
+    .controls{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 4px; }
+
+    /* Letter modal */
+    .backdrop{
+      position:fixed; inset:0;
+      background: rgba(255, 240, 246, .40);
+      backdrop-filter: blur(10px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease;
+      z-index:40;
+    }
+    .letter{
+      position:fixed;
+      left:50%; top:50%;
+      width: min(780px, calc(100vw - 44px));
+      border-radius: 22px;
+      background: linear-gradient(180deg, #ffffff, #fff7fb);
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 28px 70px rgba(0,0,0,.22);
+      padding: 18px 18px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      opacity:0;
+      pointer-events:none;
+      transform: translate(-50%, -50%) scale(.96) translateY(18px);
+      transition: opacity .25s ease, transform .55s cubic-bezier(.18,.95,.2,1.15);
+      z-index:50;
+    }
+    body.letter-open .backdrop{ opacity:1; pointer-events:auto; }
+    body.letter-open .letter{ opacity:1; pointer-events:auto; transform: translate(-50%, -50%) scale(1) translateY(0); }
+
+    .letter .topline{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; opacity:.78; }
+    .letter .note{ font-size: clamp(15px, 2vw, 17px); line-height: 1.55; }
+    .signature{ margin-top:12px; font-weight:900; color: var(--red); font-size: 16px; }
+    /* Give the date some breathing room so the X never collides */
+    .letter .topline{
+        padding-right: 60px;
+    }
+    .close{
+        position:absolute;
+        top:14px;
+        right:14px;            /* keep it in the corner */
+        width:42px; height:42px;
+        border-radius: 999px;
+        border: 1px solid rgba(0,0,0,.10);
+        background: rgba(255,255,255,.85);
+        cursor:pointer;
+        display:grid; place-items:center;
+        font-size:18px;
+        font-weight:900;
+        color:#3a3a3a;
+        transition: transform .12s ease;
+        z-index:2;
+    }
+    .close:hover{ transform: translateY(-1px); }
+    .close:active{ transform: translateY(1px); }
+
+    @media (max-width: 420px){
+      .panel{ padding: 22px; }
+      .pin-input{ width: 220px; }
+      .rip-handle{ width:58px; height:50px; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" aria-hidden="true" id="bgHearts"></div>
+  <div class="burst" aria-hidden="true" id="burst"></div>
+
+  <main class="app">
+    <section class="panel">
+      <h1 class="title">💌 A tiny surprise</h1>
+
+      <div class="pin-wrap" id="pinScreen">
+        <input id="pinInput" class="pin-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="PIN" />
+        <button class="btn" id="unlockBtn">Unlock ♡</button>
+        <div class="error" id="errorBox">Wrong pin — try again 💗</div>
+      </div>
+
+      <div class="stage" id="stage">
+
+        <div class="envelope-wrap">
+          <div class="envelope" id="envelope" style="--rip:0" aria-label="Envelope">
+            <div class="pocket"></div>
+            <div class="seam-left"></div>
+            <div class="seam-right"></div>
+            <div class="flap"></div>
+
+            <div class="tear-strip" id="tearStrip">
+              <div class="rip-mask" id="ripMask"></div>
+              <div class="strip-text" id="stripText">rip →</div>
+              <div class="perforation"></div>
+              <div class="rip-handle" id="ripHandle" aria-label="Rip handle"><span>♥</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn ghost" id="openLetterBtn" type="button">Open letter</button>
+          <button class="btn ghost" id="resetBtn" type="button">Reset</button>
+          <button class="btn ghost" id="muteBtn" type="button">Mute / Unmute</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="letter" id="letter" aria-label="Letter" role="dialog" aria-modal="true">
+      <button class="close" id="closeBtn" aria-label="Close">×</button>
+      <div class="topline">
+        <span>To: <strong>Jackie</strong></span>
+        <span id="dateStamp"></span>
+      </div>
+      <div class="note" id="note">
+        <p>Hi Bb,</p>
+        <p>
+           Happy Valentine's Day! I want to start off by saying I love you so much. You mean the world to me and I'll remind you as many times as you need.
+            I initially wanted to give you a card where you would have to decipher my stinky cursive handwriting but I thought that this could be something that you could keep in your phone and open up whenever you wanted to.
+            These past 6 and 1/2 months with you have been the best of my life and I am so grateful for every moment we've shared together. From our late-night talks to our culinary adventures(eating at the same places lol), every memory we've created has been a treasure that I hold close to my heart.
+            You're someone who brings so much joy, laughter, and love into my life. You existance inspires me every day to be a better person. I am truly lucky to have you by my side, and I promise to always cherish and support you in everything you do.
+            That said you still stink, but I love you lol.
+            I can't wait to create more memories with you, celebrate our accomplishments together, and grow stronger through every challenge we face.
+            That being said here are some things I want to do/continue doing with you:
+            <ul>
+                <li>Be support pillars for each other</li>  
+                <li>Go on more trips together (we have so many planned but I want to follow through)</li>
+                <li>Eat more good food together</li>
+                <li>Get out of our comfort zones</li>
+                <li>Continue to have fun and be weird together</li>
+                <li>Steal Gerald from you</li>
+                <li>Take more hairclips from you</li>
+                <li>And most import of all love each other unconditionally</li>
+            </ul>
+        </p>
+        <p>
+          Thank you for being my safe place, my favorite person, and the best part of my day.
+          I love you more than I can fit into any paragraph I write but I only have so much space on here.
+        </p>
+        <p>Happy Valentine’s Day. The first of many 💗</p>
+        <p class="signature">Love, Kevin ♥</p>
+      </div>
+    </div>
+
+    <audio id="music" preload="auto" loop>
+      <source src="music.mp3" type="audio/mpeg">
+    </audio>
+  </main>
+
+  <script>
+    const CORRECT_PIN = "072525";
+
+    const bgHearts = document.getElementById("bgHearts");
+    const burst = document.getElementById("burst");
+    const heartChars = ["♥","💗","💖","💘","💕"];
+    for (let i = 0; i < 22; i++) {
+      const s = document.createElement("span");
+      s.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = (10 + Math.random() * 10) + "s";
+      s.style.animationDelay = (-Math.random() * 18) + "s";
+      s.style.setProperty("--drift", (Math.random() * 140 - 70) + "px");
+      s.style.opacity = (0.25 + Math.random() * 0.55).toFixed(2);
+      s.style.fontSize = (16 + Math.random() * 18) + "px";
+      bgHearts.appendChild(s);
+    }
+
+    const pinScreen = document.getElementById("pinScreen");
+    const stage = document.getElementById("stage");
+    const pinInput = document.getElementById("pinInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorBox = document.getElementById("errorBox");
+
+    const envelope = document.getElementById("envelope");
+    const tearStrip = document.getElementById("tearStrip");
+    const ripHandle = document.getElementById("ripHandle");
+    const ripMask = document.getElementById("ripMask");
+    const stripText = document.getElementById("stripText");
+
+    const openLetterBtn = document.getElementById("openLetterBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const muteBtn = document.getElementById("muteBtn");
+
+    const backdrop = document.getElementById("backdrop");
+    const closeBtn = document.getElementById("closeBtn");
+
+    const music = document.getElementById("music");
+    const dateStamp = document.getElementById("dateStamp");
+    dateStamp.textContent = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+    function tryUnlock(){
+      const val = (pinInput.value || "").trim();
+      if (val === CORRECT_PIN){
+        errorBox.classList.remove("show");
+        pinScreen.style.display = "none";
+        stage.classList.add("show");
+        heartBurst(window.innerWidth/2, window.innerHeight/2, 18);
+      } else {
+        errorBox.classList.add("show");
+        pinInput.classList.remove("shake");
+        void pinInput.offsetWidth;
+        pinInput.classList.add("shake");
+        pinInput.select();
+      }
+    }
+
+    unlockBtn.addEventListener("click", tryUnlock);
+    pinInput.addEventListener("keydown", (e)=>{ if (e.key === "Enter") tryUnlock(); });
+    pinInput.addEventListener("input", ()=>{ pinInput.value = pinInput.value.replace(/[^0-9]/g, "").slice(0,6); });
+
+    let rip = 0;
+    let dragging = false;
+    let opened = false;
+
+    function setRip(v){
+      rip = Math.max(0, Math.min(1, v));
+      envelope.style.setProperty("--rip", String(rip));
+      ripMask.style.width = `calc(${rip} * 100%)`;
+      stripText.style.opacity = String(Math.max(0, 0.9 - rip * 1.5));
+    }
+    setRip(0);
+
+    function xToRip(clientX){
+      const rect = tearStrip.getBoundingClientRect();
+      const left = rect.left + rect.width * 0.06;
+      const right = rect.right - rect.width * 0.06;
+      const x = Math.max(left, Math.min(right, clientX));
+      return (x - left) / (right - left);
+    }
+
+    function openEnvelope(){
+      if (opened) return;
+      opened = true;
+      stage.classList.add("opened");
+      stripText.textContent = "opened";
+
+      const r = tearStrip.getBoundingClientRect();
+      heartBurst(r.left + r.width/2, r.top + r.height/2, 26);
+
+      music.play().catch(()=>{});
+      setTimeout(showLetter, 650);
+    }
+
+    function onDown(e){
+      if (opened) return;
+      dragging = true;
+      ripHandle.setPointerCapture?.(e.pointerId);
+      setRip(xToRip(e.clientX));
+    }
+    function onMove(e){
+      if (!dragging || opened) return;
+      setRip(xToRip(e.clientX));
+      if (rip > 0.985) openEnvelope();
+    }
+    function onUp(){
+      if (!dragging) return;
+      dragging = false;
+      if (!opened){
+        const start = rip;
+        const t0 = performance.now();
+        const dur = 240;
+        function tick(t){
+          const u = Math.min(1, (t - t0)/dur);
+          const eased = 1 - Math.pow(1-u, 3);
+          setRip(start*(1-eased));
+          if (u < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    }
+
+    ripHandle.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+
+    function showLetter(){ document.body.classList.add("letter-open"); }
+    function hideLetter(){ document.body.classList.remove("letter-open"); }
+
+    openLetterBtn.addEventListener("click", ()=>{
+      if (!opened) return;
+      music.play().catch(()=>{});
+      showLetter();
+    });
+
+    closeBtn.addEventListener("click", hideLetter);
+    backdrop.addEventListener("click", hideLetter);
+    window.addEventListener("keydown", (e)=>{ if (e.key === "Escape") hideLetter(); });
+
+    resetBtn.addEventListener("click", ()=>{
+      hideLetter();
+      opened = false;
+      dragging = false;
+      stage.classList.remove("opened");
+      stripText.textContent = "rip →";
+      setRip(0);
+      music.pause();
+      music.currentTime = 0;
+    });
+
+    muteBtn.addEventListener("click", ()=>{
+      music.muted = !music.muted;
+      muteBtn.textContent = music.muted ? "Unmute" : "Mute";
+    });
+
+    function heartBurst(x,y,count){
+      for(let i=0;i<count;i++){
+        const s = document.createElement("span");
+        s.textContent = heartChars[Math.floor(Math.random()*heartChars.length)];
+        s.style.left = x + "px";
+        s.style.top = y + "px";
+        const angle = Math.random()*Math.PI*2;
+        const dist = 40 + Math.random()*120;
+        const dx = Math.cos(angle)*dist;
+        const dy = Math.sin(angle)*dist - (40 + Math.random()*70);
+        s.style.setProperty("--dx", dx + "px");
+        s.style.setProperty("--dy", dy + "px");
+        s.style.fontSize = (14 + Math.random()*18) + "px";
+        burst.appendChild(s);
+        s.addEventListener("animationend", ()=> s.remove());
+      }
+    }
+  </script>
+</body>
+</html>
